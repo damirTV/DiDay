@@ -91,9 +91,9 @@
       ? "Удерживайте палец для подъёма, отпустите для снижения."
       : "Удерживайте пробел или кнопку мыши для подъёма.";
     const config = {
-      dataUrl: "Build-menu/Build-Web.data.unityweb",
-      frameworkUrl: "Build-menu/Build-Web.framework.js.unityweb",
-      codeUrl: "Build-menu/Build-Web.wasm.unityweb",
+      dataUrl: "Build-native/Build-Web.data.unityweb",
+      frameworkUrl: "Build-native/Build-Web.framework.js.unityweb",
+      codeUrl: "Build-native/Build-Web.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "DiDay",
@@ -106,7 +106,7 @@
       console.error(error);
     }
     const loader = document.createElement("script");
-    loader.src = "Build-menu/Build-Web.loader.js";
+    loader.src = "Build-native/Build-Web.loader.js";
     loader.onerror = showFailure;
     loader.onload = () => {
       createUnityInstance(canvas, config, progress => {
