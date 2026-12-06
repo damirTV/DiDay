@@ -87,6 +87,18 @@
     const touch = matchMedia("(any-pointer: coarse)").matches;
     const game = document.querySelector("#game");
     const fullscreen = document.querySelector("#fullscreen");
+    const compact = matchMedia("(pointer: coarse), (max-width: 600px), (max-width: 950px) and (max-height: 600px)");
+    function resizeCanvas() {
+      const { width, height } = canvas.getBoundingClientRect();
+      const scale = Math.min(window.devicePixelRatio || 1, touch ? 1 : 2);
+      const landscapeWidth = compact.matches && width > height ? Math.min(width, height * 16 / 9) : width;
+      const renderWidth = Math.max(1, Math.round(landscapeWidth * scale));
+      const renderHeight = Math.max(1, Math.round(height * scale));
+      if (canvas.width !== renderWidth) canvas.width = renderWidth;
+      if (canvas.height !== renderHeight) canvas.height = renderHeight;
+    }
+    resizeCanvas();
+    new ResizeObserver(resizeCanvas).observe(canvas);
     const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches
       || navigator.standalone === true;
     if (document.fullscreenEnabled && !standalone) {
@@ -95,7 +107,7 @@
         try {
           await game.requestFullscreen();
         } catch {
-          fullscreen.textContent = "Поверните телефон";
+          game.classList.remove("can-fullscreen");
           return;
         }
         try {
@@ -116,7 +128,7 @@
       companyName: "DefaultCompany",
       productName: "DiDay",
       productVersion: "1.0",
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, touch ? 1 : 2),
+      matchWebGLToCanvasSize: false,
       autoSyncPersistentDataPath: true
     };
     function showFailure(error) {
