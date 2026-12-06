@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>DiDay</title>
   <style>
     * { box-sizing: border-box; }
@@ -29,21 +31,53 @@
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     #status { position: absolute; inset: 0; align-content: center; text-align: center; padding: 1rem; }
     p { margin: 0; padding: 0 .75rem; text-align: center; }
-    #rotate { display: none; }
-    @media (pointer: coarse) and (orientation: portrait) {
-      #rotate { display: block; }
+    #rotate, #fullscreen { display: none; }
+    #fullscreen {
+      position: absolute;
+      top: max(.5rem, env(safe-area-inset-top));
+      right: max(.5rem, env(safe-area-inset-right));
+      min-height: 44px;
+      padding: .5rem .75rem;
+      border: 1px solid #ffffff50;
+      border-radius: .5rem;
+      background: #080e1ad9;
+      color: inherit;
+      font: inherit;
     }
-    @media (pointer: coarse) and (orientation: landscape) {
-      #game { width: min(100%, calc((100dvh - 2.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)); }
+    @media (pointer: coarse), (max-width: 600px), (max-width: 950px) and (max-height: 600px) {
+      body { overflow: hidden; overscroll-behavior: none; }
+      #game {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+      }
+      #controls { display: none; }
+      .can-fullscreen #fullscreen { display: block; }
+      #game:fullscreen #fullscreen { display: none; }
+      @media (orientation: portrait) {
+        #rotate {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          padding: 1.5rem;
+          background: #080e1a;
+          text-align: center;
+        }
+        canvas { visibility: hidden; }
+      }
     }
   </style>
 </head>
 <body>
   <main>
-    <p id="rotate">Поверните телефон горизонтально для более крупного экрана.</p>
     <div id="game">
       <canvas id="unity-canvas" tabindex="-1" aria-label="DiDay"></canvas>
       <div id="status" role="status">Загрузка DiDay…</div>
+      <p id="rotate">Поверните телефон горизонтально.</p>
+      <button id="fullscreen" type="button" aria-label="Полноэкранный режим">На весь экран</button>
     </div>
     <p id="controls"></p>
   </main>
@@ -51,6 +85,26 @@
     const canvas = document.querySelector("#unity-canvas");
     const status = document.querySelector("#status");
     const touch = matchMedia("(any-pointer: coarse)").matches;
+    const game = document.querySelector("#game");
+    const fullscreen = document.querySelector("#fullscreen");
+    const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches
+      || navigator.standalone === true;
+    if (document.fullscreenEnabled && !standalone) {
+      game.classList.add("can-fullscreen");
+      fullscreen.addEventListener("click", async () => {
+        try {
+          await game.requestFullscreen();
+        } catch {
+          fullscreen.textContent = "Поверните телефон";
+          return;
+        }
+        try {
+          await screen.orientation?.lock?.("landscape");
+        } catch {
+          // The portrait overlay guides manual rotation on browsers without orientation lock.
+        }
+      });
+    }
     document.querySelector("#controls").textContent = touch
       ? "Удерживайте палец для подъёма, отпустите для снижения."
       : "Удерживайте пробел или кнопку мыши для подъёма.";

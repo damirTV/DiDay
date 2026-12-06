@@ -1,0 +1,10 @@
+{
+  "name": "DiDay",
+  "short_name": "DiDay",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#080e1a",
+  "theme_color": "#080e1a"
+}
